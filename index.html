@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RideNow — Book Your Ride Anytime, Anywhere</title>
+    <meta
+      name="description"
+      content="RideNow is a modern car booking platform. Book rides with pickup and drop locations, view available cars, and enjoy safe, affordable travel."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="spinner-overlay" id="spinnerOverlay">
+      <div class="spinner"></div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+      <div class="container">
+        <a href="index.html" class="logo">
+          <i class="fas fa-car-side"></i> RideNow
+        </a>
+        <ul class="nav-links">
+          <li><a href="index.html" class="active">Home</a></li>
+          <li><a href="cars.html">Cars</a></li>
+          <li><a href="blogs.html">Blogs</a></li>
+          <li><a href="about.html">About Us</a></li>
+          <li><a href="contact.html">Contact Us</a></li>
+        </ul>
+        <div class="nav-actions">
+          <button class="theme-toggle" aria-label="Toggle dark mode">
+            <i class="fas fa-moon"></i>
+          </button>
+          <button class="menu-toggle" aria-label="Toggle menu">
+            <i class="fas fa-bars"></i>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero -->
+    <header class="hero">
+      <div class="hero-content">
+        <span class="hero-badge"
+          ><i class="fas fa-star"></i> Trusted by 50,000+ riders</span
+        >
+        <h1><span>RideNow</span><br />Book Your Ride Anytime, Anywhere</h1>
+        <p>
+          Experience seamless ride booking with real-time fare calculation,
+          interactive maps, and a fleet of premium vehicles at your fingertips.
+        </p>
+        <div class="hero-buttons">
+          <a href="#booking" class="btn btn-primary"
+            ><i class="fas fa-location-dot"></i> Book a Ride</a
+          >
+          <a href="cars.html" class="btn btn-outline"
+            ><i class="fas fa-car"></i> View Cars</a
+          >
+        </div>
+        <div class="stats-bar">
+          <div class="stat-item">
+            <h3>500+</h3>
+            <p>Available Cars</p>
+          </div>
+          <div class="stat-item">
+            <h3>50K+</h3>
+            <p>Happy Riders</p>
+          </div>
+          <div class="stat-item">
+            <h3>24/7</h3>
+            <p>Support</p>
+          </div>
+          <div class="stat-item">
+            <h3>100+</h3>
+            <p>Cities</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Booking Section -->
+    <section class="booking-section" id="booking">
+      <div class="container">
+        <div class="booking-card">
+          <div class="booking-card-header">
+            <h3><i class="fas fa-route"></i> Book Your Ride</h3>
+            <p>
+              Select pickup & drop locations on the map, choose your car, and
+              get an instant fare estimate.
+            </p>
+          </div>
+          <div class="booking-body">
+            <form class="booking-form" id="bookingForm">
+              <div class="location-mode">
+                <button
+                  type="button"
+                  class="mode-btn active"
+                  data-mode="pickup"
+                >
+                  <i class="fas fa-circle" style="color: #10b981"></i> Set
+                  Pickup
+                </button>
+                <button type="button" class="mode-btn" data-mode="drop">
+                  <i class="fas fa-circle" style="color: #ef4444"></i> Set Drop
+                </button>
+              </div>
+
+              <div class="form-group">
+                <label for="pickupSearch"
+                  ><i class="fas fa-search"></i> Search Pickup</label
+                >
+                <input
+                  type="text"
+                  id="pickupSearch"
+                  class="form-control"
+                  placeholder="Search address and press Enter"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="pickupLocation"
+                  ><i class="fas fa-location-dot"></i> Pickup Location</label
+                >
+                <input
+                  type="text"
+                  id="pickupLocation"
+                  class="form-control"
+                  placeholder="Click map or search to set pickup"
+                  readonly
+                />
+                <div class="form-error" id="pickupLocationError"></div>
+              </div>
+
+              <div class="form-group">
+                <label for="dropSearch"
+                  ><i class="fas fa-search"></i> Search Drop</label
+                >
+                <input
+                  type="text"
+                  id="dropSearch"
+                  class="form-control"
+                  placeholder="Search address and press Enter"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="dropLocation"
+                  ><i class="fas fa-map-pin"></i> Drop Location</label
+                >
+                <input
+                  type="text"
+                  id="dropLocation"
+                  class="form-control"
+                  placeholder="Click map or search to set drop"
+                  readonly
+                />
+                <div class="form-error" id="dropLocationError"></div>
+              </div>
+
+              <div class="form-group">
+                <label for="rideDateTime"
+                  ><i class="fas fa-calendar-alt"></i> Date & Time</label
+                >
+                <input
+                  type="datetime-local"
+                  id="rideDateTime"
+                  class="form-control"
+                />
+                <div class="form-error" id="rideDateTimeError"></div>
+              </div>
+
+              <div class="form-group">
+                <label for="carType"
+                  ><i class="fas fa-car"></i> Select Car Type</label
+                >
+                <select id="carType" class="form-control">
+                  <option value="">Choose car type</option>
+                  <option value="suv">SUV — $2.50/KM</option>
+                  <option value="sedan">Sedan — $1.80/KM</option>
+                  <option value="luxury">Luxury — $4.00/KM</option>
+                  <option value="hatchback">Hatchback — $1.50/KM</option>
+                </select>
+                <div class="form-error" id="carTypeError"></div>
+              </div>
+
+              <div class="fare-summary">
+                <h4>Fare Estimate</h4>
+                <div class="fare-row">
+                  <span>Distance</span>
+                  <span id="fareDistance">0.00 KM</span>
+                </div>
+                <div class="fare-row">
+                  <span>Car Type</span>
+                  <span id="fareCarType">—</span>
+                </div>
+                <div class="fare-row">
+                  <span>Price per KM</span>
+                  <span id="farePricePerKm">—</span>
+                </div>
+                <div class="fare-row total">
+                  <span>Total Estimated Fare</span>
+                  <span id="fareTotal">$0.00</span>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block">
+                <i class="fas fa-check-circle"></i> Book Now
+              </button>
+            </form>
+
+            <div class="map-container">
+              <div class="map-instructions">
+                <span class="map-badge pickup"
+                  ><i class="fas fa-circle"></i> Green = Pickup</span
+                >
+                <span class="map-badge drop"
+                  ><i class="fas fa-circle"></i> Red = Drop</span
+                >
+              </div>
+              <div id="map"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section>
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label">Why RideNow</span>
+          <h2>Everything You Need for a Perfect Ride</h2>
+          <p>
+            From instant booking to transparent pricing, we've got you covered
+            every step of the way.
+          </p>
+        </div>
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon"><i class="fas fa-bolt"></i></div>
+            <h3>Fast Booking</h3>
+            <p>
+              Book your ride in seconds with our intuitive interface and instant
+              confirmation.
+            </p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon"><i class="fas fa-dollar-sign"></i></div>
+            <h3>Affordable Pricing</h3>
+            <p>
+              Transparent fare calculation with no hidden charges. Know your
+              fare before you ride.
+            </p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon"><i class="fas fa-shield-halved"></i></div>
+            <h3>Safe Rides</h3>
+            <p>
+              Verified drivers, GPS tracking, and 24/7 support for your peace of
+              mind.
+            </p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">
+              <i class="fas fa-map-location-dot"></i>
+            </div>
+            <h3>Live Map Tracking</h3>
+            <p>
+              Select locations on an interactive map with real-time distance and
+              route display.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a href="index.html" class="logo"
+              ><i class="fas fa-car-side"></i> RideNow</a
+            >
+            <p>
+              Your trusted partner for safe, affordable, and convenient ride
+              booking. Available 24/7 across 100+ cities.
+            </p>
+            <div class="social-links">
+              <a
+                href="https://www.facebook.com/"
+                aria-label="Facebook"
+                target="_blank"
+                ><i class="fab fa-facebook-f"></i
+              ></a>
+              <a href="https://x.com/" aria-label="Twitter" target="_blank"
+                ><i class="fab fa-twitter"></i
+              ></a>
+              <a
+                href="https://www.instagram.com/"
+                aria-label="Instagram"
+                target="_blank"
+                ><i class="fab fa-instagram"></i
+              ></a>
+              <a
+                href="https://www.linkedin.com/"
+                aria-label="LinkedIn"
+                target="_blank"
+                ><i class="fab fa-linkedin-in"></i
+              ></a>
+            </div>
+          </div>
+          <div>
+            <h4>Quick Links</h4>
+            <ul class="footer-links">
+              <li><a href="index.html">Home</a></li>
+              <li><a href="cars.html">Cars</a></li>
+              <li><a href="blogs.html">Blogs</a></li>
+              <li><a href="about.html">About Us</a></li>
+              <li><a href="contact.html">Contact Us</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Services</h4>
+            <ul class="footer-links">
+              <li><a href="index.html#booking">City Rides</a></li>
+              <li><a href="cars.html">Airport Transfer</a></li>
+              <li><a href="cars.html">Outstation</a></li>
+              <li><a href="cars.html">Luxury Rides</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Contact</h4>
+            <ul class="footer-links">
+              <li><a href="tel:+917973480947">+91 7973480947</a></li>
+              <li>
+                <a href="mailto:support@ridenow.com">support@ridenow.com</a>
+              </li>
+              <li>Ludhiana, Punjab,IND <br />Pincode: 141001</li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>&copy; 2026 RideNow. All rights reserved.</p>
+          <div class="social-links">
+            <a
+              href="https://www.facebook.com/"
+              aria-label="Facebook"
+              target="_blank"
+              ><i class="fab fa-facebook-f"></i
+            ></a>
+            <a href="https://x.com/" aria-label="Twitter" target="_blank"
+              ><i class="fab fa-twitter"></i
+            ></a>
+            <a
+              href="https://www.instagram.com/"
+              aria-label="Instagram"
+              target="_blank"
+              ><i class="fab fa-instagram"></i
+            ></a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/common.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>
